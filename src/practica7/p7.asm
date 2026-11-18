@@ -31,6 +31,7 @@ _start:
 
     ; ITOA: entero a cadena
     mov eax,[numero]
+    add eax, 13
     mov edx,salida
     mov ecx,lencadena
     call itoa

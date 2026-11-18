@@ -1,4 +1,3 @@
-; %include "../../lib/pc_io.inc" no se usa :) 
 
 extern canonical_off
 extern canonical_on
