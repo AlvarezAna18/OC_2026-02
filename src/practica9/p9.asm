@@ -101,7 +101,7 @@ section	.text
 
         ;eax igual a minimo
         mov eax, dword[ebp-4]	
-        ;lubera auxiliar
+        ;libera auxiliar
         add esp, 4
 
     PROTOSALIDA
