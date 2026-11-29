@@ -1,0 +1,119 @@
+//menu
+SWITCH,  Input
+         Store SELECTOR
+CASO1,   LoadImmi 1//craga 1 en ac
+         Subt SELECTOR//ac-1 para dejar en 0 el ac
+         SkipCond 400//saltar a sig si  ac = 0
+         Jump CASO2
+         JnS INPUT //llamamos para ingresar datos
+         Jump SWITCH
+
+CASO2,   LoadImmi 2
+         Subt SELECTOR
+         SkipCond 400
+         Jump CASO3
+         JnS MUL//vamos a la seccion para multiplicar
+         Load R//despliega resultadp
+         Output
+         Jump SWITCH
+
+CASO3,   LoadImmi 3
+         Subt SELECTOR
+         SkipCond 400
+         Jump CASO4 
+         JnS DIV //hace la funcion de division
+         Load C //muestra el coeficiente
+         Output
+         Load R //MUESTRA EL RESULTADo
+         Output
+         Jump SWITCH
+
+CASO4,   LoadImmi 4
+         Subt SELECTOR
+         SkipCond 400
+         Jump SWITCH
+         Halt//sale del programa
+
+INPUT,   HEX 0
+         Input
+         Store A
+         Input
+         Store B
+         JumpI INPUT
+
+
+//multiplicacion optimizada
+MUL,     HEX 0
+         Load A
+         Subt B
+         SkipCond 000//CONDICIONS PARA SABER CUAL ES MAYOR Y MENOR
+         Jump A_MAYOR//SI A ES MAYOR NO SE CUMPLE LO DE SKIPCOND
+         Jump B_MAYOR
+
+
+A_MAYOR, Load A
+         Store NUMERO_SUMAR
+         Load B
+         Store I
+         Jump INICIAR_MUL
+
+B_MAYOR, Load B
+         Store NUMERO_SUMAR
+         Load A
+         Store I
+         Jump INICIAR_MUL
+INICIAR_MUL, Clear
+             Store R
+
+CICLO_MUL, Load I
+           SkipCond 400
+           Jump SUMAR
+           Jump FIN_MUL
+
+SUMAR,    Load R
+          Add NUMERO_SUMAR
+          Store R
+          Load I
+          Subt ONE
+          Store I
+          Jump CICLO_MUL
+		  
+FIN_MUL,  JumpI MUL
+
+//division
+DIV,      HEX 0
+			Clear 
+			Store R
+			Store C
+          Load B
+          SkipCond 400
+          Jump INICIAR_DIV
+          Jump FIN_DIV
+
+INICIAR_DIV, Clear
+             Store C
+             Load A
+             Store R
+
+CICLO_DIV, Load R
+           Subt B
+           SkipCond 000
+           Jump CONTINUAR_DIV
+           Jump FIN_DIV
+
+CONTINUAR_DIV, Store R
+               Load C
+               Add ONE
+               Store C
+               Jump CICLO_DIV
+FIN_DIV, JumpI DIV
+
+//declarar variables
+A,        			DEC 0
+B,        			DEC 0
+R,        			DEC 0//res
+C,        			DEC 0//divisiones
+I,       			DEC 0//contadpr
+NUMERO_SUMAR, 		DEC 0
+ONE,          		DEC 1
+SELECTOR,      		DEC 0

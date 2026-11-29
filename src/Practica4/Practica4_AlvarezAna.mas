@@ -1,0 +1,403 @@
+//Alvarez Ana
+//menu
+SWITCH, Input
+		Store SELECTOR
+		 
+CASO1,  Load SELECTOR
+		Subt N1
+         SkipCond 400
+         Jump CASO2
+		 JnS HORIZONTAL
+         Jump SWITCH
+
+CASO2,   LoadImmi 2
+         Subt SELECTOR
+         SkipCond 400
+         Jump CASO3
+		 JnS VERTICAL
+         Jump SWITCH
+
+CASO3,   LoadImmi 3
+         Subt SELECTOR
+         SkipCond 400
+         Jump CASO4
+		 JnS TABLERO
+         Jump SWITCH
+
+CASO4,   LoadImmi 4
+         Subt SELECTOR
+         SkipCond 400
+         Jump CASO5
+		 JnS ESPIRAL
+         Jump SWITCH
+
+CASO5,   LoadImmi 5
+         Subt SELECTOR
+         SkipCond 400
+		 Halt
+         Jump SWITCH
+		 
+
+/--------------------------------------------------------
+HORIZONTAL, Hex 0
+	Load D_BASE
+	Store D_PTR_H
+	Load N0
+	Store I
+
+CICLOH, LOAD D_PTR_H
+        STORE D_PTR
+        LOAD ROJO
+        STORE COLOR
+        LOAD M16
+        STORE LIM
+        LOAD N1
+        STORE INC
+        JnS PINTAR
+
+        LOAD D_PTR_H
+        ADD M16
+        STORE D_PTR_H
+        STORE D_PTR
+        LOAD AZUL
+        STORE COLOR
+        JnS PINTAR
+
+        LOAD D_PTR_H
+        ADD M16
+        STORE D_PTR_H
+
+        LOAD I
+        ADD N2
+        STORE I
+        SUBT M16
+        SKIPCOND 000
+        Jump HFIN
+        Jump CICLOH
+
+HFIN, JumpI HORIZONTAL
+/--------------------------------------------------------
+/--------------------------------------------------------
+VERTICAL, Hex 0
+	Load D_BASE
+	Store D_PTR_H
+	Load N0
+	Store I
+	
+/INICIO CICLO
+/INICIO EN ROJO
+CICLOV, LOAD D_PTR_V //vertical
+        STORE D_PTR
+// Designo color
+        LOAD MORADO
+        STORE COLOR
+// Termina
+        LOAD M16
+        STORE LIM
+// Contador
+        LOAD M16
+        STORE INC
+// Funcion pintar
+        JnS PINTAR
+
+// Renglon azul
+        LOAD D_PTR_V
+        ADD N1//se le suma 1 para al lado
+        STORE D_PTR_V
+        STORE D_PTR
+        LOAD AZUL
+        STORE COLOR
+        JnS PINTAR
+
+		LOAD D_PTR_V
+        ADD N1
+        STORE D_PTR_V
+
+// Revisar si ya terminamos
+       LOAD I
+        ADD N2
+        STORE I
+        SUBT M16
+        SKIPCOND 000
+        Jump VFIN
+        Jump CICLOV
+
+
+VFIN, JumpI VERTICAL
+/--------------------------------------------------------
+/--------------------------------------------------------
+/TABLERO
+
+TABLERO, Hex 0
+
+        Load D_BASE
+        Store D_PTR
+        Load N0
+        Store I
+
+CICLOT, Load N2
+        Store LIM
+        Load N1
+        Store INC
+
+        /-------------------------------
+        / FILA 1 Y 2 
+        JnS PATRON_A
+        JnS PATRON_A
+        /-------------------------------
+        / FILA 3 Y 4 
+        JnS PATRON_B
+        JnS PATRON_B
+        / I 4 FILAS
+        Load I
+        Add N2
+        Add N2
+        Store I
+
+        /VALIDAR SI TERMINAMOS
+        Load I
+        Subt M16
+        SkipCond 000
+        Jump TFIN
+
+        Jump CICLOT
+
+TFIN,   JumpI TABLERO
+/--------------------------------------------------------
+/--------------------------------------------------------
+/ ESPIRAL
+ESPIRAL, Hex 0
+
+        Load M16
+        Store LIM
+
+        Load D_BASE
+        Store D_PTR
+
+/---------------- ABAJO ----------------
+ABAJO,  Load ROJO
+        Store COLOR
+
+        Load M16
+        Store INC
+        JnS PINTAR
+
+        Load D_PTR
+        Add N1
+        Store D_PTR
+
+        Load LIM
+        Subt N1
+        Store LIM
+
+/---------------- DERECHA ----------------
+DERECHA, Load AZUL
+         Store COLOR
+
+         Load N1
+         Store INC
+         JnS PINTAR
+
+         / pasar hacia arriba
+         Load D_PTR
+         Add N16
+         Store D_PTR
+
+
+/---------------- ARRIBA ----------------
+ARRIBA, Load VERDE
+        Store COLOR
+
+        Load N16
+        Store INC
+        JnS PINTAR
+
+        / pasar hacia la izquierda
+        Load D_PTR
+        Subt N1
+        Store D_PTR
+
+        / siguiente longitud
+        Load LIM
+        Subt N1
+        Store LIM
+
+        / ¿ya llegamos al centro?
+        Load LIM
+        SkipCond 400
+        Jump IZQUIERDA
+        JumpI ESPIRAL
+
+
+/---------------- IZQUIERDA ----------------
+IZQUIERDA, Load MORADO
+           Store COLOR
+
+           Load NM1
+           Store INC
+           JnS PINTAR
+
+           / pasar al siguiente borde
+           Load D_PTR
+           Add M16
+           Store D_PTR
+
+           Jump ABAJO
+/------------------------------------------------------------------------------------------
+
+/SUBRUTINA PINTAR-----------------------------------------------------------------------------------------------------
+COLOR, HEX 0000
+I_P, DEC 0
+INC, DEC 0
+LIM, DEC 0
+PINTAR, HEX 0
+		LoadImmi 0
+		Store I_P
+P_FOR, 	LOAD I_P
+		Subt LIM
+		SkipConD 0C00 /i<LIM
+		Jump P_RETURN
+		/PINTAR
+		LOAD COLOR
+		StoreI D_PTR
+		/AVANZAR APUNTADOR
+		Load D_PTR
+		Add INC
+		Store D_PTR
+		/i++
+		LOAD I_P
+		Add N1
+		Store I_P
+		Jump P_FOR
+P_RETURN,Load D_PTR
+		Subt INC
+		Store D_PTR /REGRESAR A LA ULTIMA CELDA PINTADA
+		JumpI PINTAR
+//------------------------------------------------
+/SUBRUTINAS TABLERO
+//----- PATRON A
+
+PATRON_A, Hex 0
+
+        Load N0
+        Store I_PAT
+
+        / BLANCO
+        Load BLANCO
+        Store COLOR
+
+PA,     Load N2
+        Store LIM
+        Load N1
+        Store INC
+        JnS PINTAR
+
+        / AVANZAR AL SIGUIENTE BLOQUE
+        Load D_PTR
+        Add N1
+        Store D_PTR
+
+        / CAMBIAR BLANCO A NEGRO
+        Load COLOR
+        Subt BLANCO
+        SkipCond 400
+        Jump PA_BLANCO
+
+        Load NEGRO
+        Store COLOR
+        Jump PA_CONT
+
+PA_BLANCO, Load BLANCO
+           Store COLOR
+
+PA_CONT, Load I_PAT
+         Add N1
+         Store I_PAT
+
+         Load I_PAT
+         Subt N8
+         SkipCond 000
+         JumpI PATRON_A
+
+         Jump PA
+//----- PATRON B
+
+PATRON_B, Hex 0
+
+        Load N0
+        Store I_PAT
+
+        / NEGRO
+        Load NEGRO
+        Store COLOR
+
+PB,     Load N2
+        Store LIM
+        Load N1
+        Store INC
+        JnS PINTAR
+
+        / AVANZAR AL SIGUIENTE BLOQUE
+        Load D_PTR
+        Add N1
+        Store D_PTR
+
+        / CAMBIAR NEGRO A BLANCO
+        Load COLOR
+        Subt NEGRO
+        SkipCond 400
+        Jump PB_NEGRO
+
+        Load BLANCO
+        Store COLOR
+        Jump PB_CONT
+
+PB_NEGRO, Load NEGRO
+          Store COLOR
+
+PB_CONT, Load I_PAT
+         Add N1
+         Store I_PAT
+
+         Load I_PAT
+         Subt N8
+         SkipCond 000
+         JumpI PATRON_B
+
+         Jump PB
+//------------------------------------------------
+
+//variables-----------------------------------
+
+D_BASE, HEX 0F00
+D_FIN, HEX 0FFF
+D_PTR, HEX 0F00
+D_PTR_H, HEX 0F00
+D_PTR_V, HEX 0F00
+/R: X111 1100 0000 0000  -> HEX 7C00
+/G: X000 0011 1110 0000  -> HEX 03E0
+/B: X000 0000 0001 1111  -> HEX 001F
+ROJO, HEX 7C00
+VERDE, HEX 03E0
+AZUL, HEX 001F
+NEGRO,	HEX 0000
+BLANCO, HEX	FFFF
+MORADO,  HEX F81F  
+M16, DEC 16
+N16, DEC -16
+N15, DEC 15
+N256, DEC 256
+N9, DEC 9
+N8, DEC 8
+N0, DEC 0
+N1, DEC 1
+N2, DEC 2
+N3, DEC 3
+N4, DEC 4
+N5, DEC 5
+NM1, DEC -1
+NM2, DEC -2
+I_PAT, DEC 0
+
+SELECTOR, DEC 0
+I, DEC 0

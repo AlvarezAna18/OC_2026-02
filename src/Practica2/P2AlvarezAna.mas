@@ -1,0 +1,211 @@
+//-----------------------------------------------------------------------
+
+//menu
+
+SWITCH,  Input
+        Store SELECTOR
+
+        //CONVERTIR MINUSCULAS
+
+CASO1,  LoadImmi 1//craga 1 en ac
+        Subt SELECTOR//ac-1 para dejar en 0 el ac
+        SkipCond 400//saltar a sig si ac = 0
+        Jump CASO2
+        JnS MINUSCULAS//llamamos LA FUNCION
+        Jump SWITCH
+
+        //CONVERTIR MAYUSCULAS
+
+CASO2,  LoadImmi 2
+        Subt SELECTOR
+        SkipCond 400
+        Jump CASO3
+        JnS MAYUSCULAS
+        Jump SWITCH
+
+        //MOSTRAR CADENAS
+
+CASO3,  LoadImmi 3
+        Subt SELECTOR
+        SkipCond 400
+        Jump CASO4
+        JnS MOSTRAR //hace la funcion de division
+        Jump SWITCH
+
+CASO4,  LoadImmi 4
+        Subt SELECTOR
+        SkipCond 400
+        Jump SWITCH
+        Halt//sale del programa
+
+//FUNCION CONVERTIR MINUSCUKAS
+MINUSCULAS,     HEX 0
+
+// Cargamos la direccion inicial de la cadena
+Load INICIO_CADENA
+ // Guardamos la direccion en PTR para recorrer la cadena
+Store PTR
+
+//valida el caracter 00 nulo---------------------------------------------------------------------------------
+//Validar si es == 0 va a validar y terminar
+VERIFICARNULO, LoadI PTR//cargar apuntador
+        SkipCond 400 // Si el caracter es 0, significa que llegamos al final
+        JUMP COMPROBAR1MIN 
+        JumpI MINUSCULAS
+		
+// /VALIDAR si se encuentra en los limites de MAYUSCULAS
+COMPROBAR1MIN, LoadI PTR
+
+        Subt MAYUSA// Restamos 65 
+        // resultado es negativo no puede ser una mayuscula
+        SkipCond 000
+        // Si no es negativo comprobar si es menor o igual que Z
+        Jump COMPROBAR2MIN
+        // Si es menor que A, pasa al siguiente caracter
+        Jump SIGMIN
+
+
+COMPROBAR2MIN, LoadI PTR
+        Store AUX  //guardar el caracter
+        Load MAYUSZ //90
+        Subt AUX/90 - caracter
+        // Si es negativo es mayor que Z
+        SkipCond 000
+        // Si esta entre A y Z, lo convertimos
+        Jump CONVERTIRMIN
+        // Si esta fuera del rango, pasa al siguiente
+        Jump SIGMIN
+
+
+// /sumar restar -32
+CONVERTIRMIN, LoadI PTR
+        // mayusculas + 32
+        Add OPERADORMAGICO
+        // nuevo caracter en la cadena
+        StoreI PTR
+
+SIGMIN, Load PTR
+        Add UNO // avanza al sig caracter
+        Store PTR
+
+        Jump VERIFICARNULO// revisar el siguiente caracter
+
+FIN_MINUSCULAS,  JumpI MINUSCULAS
+
+//funcion de mayusculas
+MAYUSCULAS,     HEX 0
+Load INICIO_CADENA  /direccion inicial de la cadena
+Store PTR
+
+// VALIDAR SI EXISTEN MINUSCULAS
+// hacer restarle -32
+// VALIDAR SI LLEGAS A NULO SALIR DE FUNCION
+VERIFICARNULOMAY, LoadI PTR
+        SkipCond 400 // Si encontramos 0, terminamos la funcion
+        Jump COMPROBAR1MAY  //comprobar si es minuscula
+        JumpI MAYUSCULAS
+
+// Validar si el caracter esta entre a y z
+COMPROBAR1MAY, LoadI PTR
+        Subt MINIA / -97
+        // Si es menor que a, no es minuscula
+        SkipCond 000
+        // Si no es negativo comprobar con z
+        Jump COMPROBAR2MAY
+        Jump SIGMAY /sig caracter
+
+
+COMPROBAR2MAY, LoadI PTR
+        Store AUX
+
+        Load MINIZ /z 122
+        Subt AUX / 122 - caracter
+        // Si es negativo, es mayor que z
+        SkipCond 000
+        // Si esta entre a y z, convertimos
+        Jump CONVERTIRMAY
+
+		Jump SIGMAY//fuera de rango, pasa a sig
+
+// Restamos 32 para convertir minuscula a MAYUSCULA
+CONVERTIRMAY, LoadI PTR
+        Subt OPERADORMAGICO //-32
+        StoreI PTR//guardar caracter convertido
+
+SIGMAY, Load PTR
+Add UNO//avanza sig caracter
+Store PTR
+Jump VERIFICARNULOMAY // Revisar siguiente caracter
+
+FIN_MAYUSCULAS,  JumpI MAYUSCULAS
+
+//MOSTRAR
+MOSTRAR,     HEX 0
+Load INICIO_CADENA
+/ CARGAR PRIMER CARACTER
+Store PTR
+
+FIN_MOSTRAR, LoadI PTR
+        // Si encuentra 0, termina de mostrar
+        SkipCond 400
+        //imprime el caracter
+        Jump IMPRIMIR
+
+        // Regresa al menu
+        JumpI MOSTRAR
+
+IMPRIMIR, Output
+//posicion actual
+Load PTR
+// Avanza al sig caracter
+Add UNO
+Store PTR
+Jump FIN_MOSTRAR
+
+//variables------------------------
+OPERADORMAGICO, DEC 32//para sumar o restar al caracter
+
+//PARA VALIDAR SI ESTA ENTRE EL LIMITE INFERIOR Y LIMITE SUPERIOR
+MAYUSA, DEC 65
+MAYUSZ, DEC 90
+MINIA, DEC 97
+MINIZ, DEC 122
+
+AUX, DEC 0
+SELECTOR,    DEC 0
+
+PTR, HEX 00
+INICIO_CADENA, ADR CADENA
+// UNO se utiliza para avanzar una posicion en la cadena
+UNO, DEC 1
+
+/CADENA = "OrGaniZaciOn de Computadoras"	
+CADENA, DEC 79	
+DEC 114  	
+DEC 71	 	
+DEC 97			
+DEC 110	
+DEC 105	
+DEC 90	
+DEC 97	
+DEC 99	
+DEC 105	
+DEC 79	
+DEC 110	
+DEC 32	
+DEC 100	
+DEC 101	
+DEC 32	
+DEC 67	
+DEC 111	
+DEC 112	
+DEC 117	
+DEC 116	
+DEC 97	
+DEC 100	
+DEC 111	
+DEC 114	
+DEC 97	
+DEC 115
+DEC 10	
+DEC 00	

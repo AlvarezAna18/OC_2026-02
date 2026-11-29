@@ -1,0 +1,117 @@
+//menu
+SWITCH,  Input
+         Store SELECTOR
+CASO1,   LoadImmi 1//craga 1 en ac
+         Subt SELECTOR//ac-1 para dejar en 0 el ac
+         SkipCond 400//saltar a sig si  ac = 0
+         Jump CASO2
+         JnS INPUT //llamamos para ingresar datos
+         Jump SWITCH
+
+CASO2,   LoadImmi 2
+         Subt SELECTOR
+         SkipCond 400
+         Jump CASO3
+         JnS SHIFT_IZQ//vamos a la seccion para multiplicar
+         Load R//despliega resultadp
+         Output
+         Jump SWITCH
+
+CASO3,   LoadImmi 3
+         Subt SELECTOR
+         SkipCond 400
+         Jump CASO4 
+         JnS SHIFT_DER
+         Load R
+         Output
+         Jump SWITCH
+
+CASO4,   LoadImmi 4
+         Subt SELECTOR
+         SkipCond 400
+         Jump SWITCH
+         Halt//sale del programa
+
+INPUT,   HEX 0
+         Input
+         Store A
+         Input
+         Store B
+         JumpI INPUT
+
+//multiplicacion
+//SHIFT IZQUIERDA
+SHIFT_IZQ, HEX 0
+	Load A
+    Store R
+
+    Load B
+    Store I
+
+CICLOM, Load I
+    SkipCond 800//I > 0
+    Jump FIN_SHIFT_IZQ
+
+	//R = R + R
+	Load R
+	Add R
+	Store R
+
+	//I--
+    Load I
+    Subt ONE
+    Store I
+
+    Jump CICLOM
+
+FIN_SHIFT_IZQ, JumpI SHIFT_IZQ
+
+//division-----------------------------------------------------------------------
+//division / SHIFT DERECHA
+
+SHIFT_DER,      HEX 0
+          Load A
+          Store R//guardar a en r
+
+          Load B
+          Store I //guardar b en contador
+
+CICLO_DIV, Load I
+           SkipCond 800//AC > 0
+           Jump FIN_SHIFT_DER
+
+           Clear
+           Store C//cociente = 0
+
+CICLO_DOS, Load R
+           Subt TWO//r-2
+           SkipCond 000 //AC < 0
+           Jump RESTA
+
+           Jump FIN_DOS
+
+RESTA,     Store R
+           Load C /r=c
+           Add ONE //c+1
+           Store C
+           Jump CICLO_DOS
+
+FIN_DOS,   Load C
+           Store R /c=r asigna
+
+           Load I
+           Subt ONE
+           Store I//i++
+           Jump CICLO_DIV
+		   
+FIN_SHIFT_DER,   JumpI SHIFT_DER
+
+//declarar variables
+A,        			DEC 0
+B,        			DEC 0
+R,        			DEC 0//res
+C,        			DEC 0//divisiones
+I,       			DEC 0//contadpr
+ONE,          		DEC 1
+TWO,				DEC 2
+SELECTOR,      		DEC 0
